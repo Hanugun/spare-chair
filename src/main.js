@@ -29,7 +29,6 @@ let toastTimer;
 let dialogTimer;
 let announcedTicket;
 const pageTitle = document.title;
-const listenLine = 'Hi! Mind if I just listen in for a bit?';
 
 function getBrowserKey() {
   const key = crypto.randomUUID();
@@ -264,20 +263,19 @@ function showHostForm() {
       <label class="listen-option" hidden><input type="checkbox" name="listenIn" />
         <span><strong>Listening is welcome</strong> Your guest can just join and listen.</span></label>
       <fieldset class="picker">
-        <legend>Vibe</legend>
-        <div class="chips">${Object.entries(categories).map(([value, { label }]) => chip('category', value, label, value === 'play')).join('')}</div>
+        <legend>Pick a topic</legend>
+        <div class="topic-options"></div>
+        <button class="button button-text shuffle-link" type="button" data-action="shuffle">↻ Other ideas</button>
       </fieldset>
-      <div class="prompt-card">
-        <div><span class="prompt-topic"></span><span class="prompt-opener"></span></div>
-        <button class="icon-button" type="button" data-action="shuffle" aria-label="Shuffle topic">↻</button>
-      </div>
+      <p class="opener-preview"><span>Your guest will open with</span><span class="prompt-opener"></span></p>
+      <input type="hidden" name="category" value="play" />
       <input type="hidden" name="topic" value="${escapeHtml(topic)}" />
       <input type="hidden" name="opener" value="${escapeHtml(opener)}" />
       <p class="form-error" role="alert" hidden></p>
       <div class="dialog-actions"><button type="submit" class="button button-blue">Post · open for 20 min</button></div>
       <p class="form-note">Your name and spot show on this event’s board.</p>
     </form>`, { eyebrow: escapeHtml(eventName), passive: Boolean(savedName) });
-  renderPrompt(document.querySelector('#host-form'));
+  setPrompt(document.querySelector('#host-form'), false);
 }
 
 function remembered(key) {
@@ -288,20 +286,27 @@ function remember(key, value) {
   try { localStorage.setItem(key, value); } catch { /* Storage can be disabled. */ }
 }
 
-function renderPrompt(form) {
-  form.querySelector('.prompt-topic').textContent = form.elements.topic.value;
-  form.querySelector('.prompt-opener').textContent = `“${form.elements.opener.value}”`;
+// Offer one topic per kind of conversation; the host just taps one.
+function setPrompt(form, shuffle) {
+  const pick = (list) => list[shuffle ? Math.floor(Math.random() * list.length) : 0];
+  form.topicOptions = Object.entries(prompts).map(([category, list]) => {
+    const [topic, opener] = pick(list);
+    return { category, topic, opener };
+  });
+  form.querySelector('.topic-options').innerHTML = form.topicOptions.map(({ category, topic }, index) => `
+    <label class="topic-option" style="--i: ${index}"><input type="radio" name="pick" value="${index}" ${index === 0 ? 'checked' : ''} />
+      <span><small>${categories[category].symbol} ${categories[category].label}</small><strong>${escapeHtml(topic)}</strong></span></label>`).join('');
+  applyPick(form);
 }
 
-function setPrompt(form, shuffle) {
-  const options = prompts[form.elements.category.value];
-  const current = form.elements.topic.value;
-  const choices = options.filter(([topic]) => topic !== current);
-  const [topic, opener] = shuffle ? choices[Math.floor(Math.random() * choices.length)] : options[0];
+function applyPick(form) {
+  const { category, topic, opener } = form.topicOptions[Number(form.elements.pick.value)];
+  form.elements.category.value = category;
   form.elements.topic.value = topic;
-  form.elements.opener.value = form.elements.listenIn.checked ? listenLine : opener;
-  form.dataset.opener = opener;
-  renderPrompt(form);
+  form.elements.opener.value = opener;
+  const line = form.querySelector('.prompt-opener');
+  line.textContent = `“${opener}”`;
+  line.animate?.([{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 250, easing: 'ease-out' });
 }
 
 function showPractice() {
@@ -579,7 +584,7 @@ document.addEventListener('submit', (event) => {
 document.addEventListener('change', (event) => {
   const form = event.target.form;
   if (form?.id !== 'host-form') return;
-  if (event.target.name === 'category') setPrompt(form, false);
+  if (event.target.name === 'pick') applyPick(form);
   if (event.target.name === 'company') {
     const listen = form.querySelector('.listen-option');
     listen.hidden = event.target.value !== 'group';
@@ -593,16 +598,6 @@ document.addEventListener('change', (event) => {
     other.hidden = event.target.value !== 'other';
     other.required = !other.hidden;
     if (!other.hidden) other.focus();
-  }
-  if (event.target.name === 'listenIn') {
-    const opener = form.elements.opener;
-    if (event.target.checked) {
-      form.dataset.opener = opener.value;
-      opener.value = listenLine;
-    } else if (opener.value === listenLine) {
-      opener.value = form.dataset.opener ?? opener.value;
-    }
-    renderPrompt(form);
   }
 });
 
