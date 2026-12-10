@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7ee" />
+    <meta name="description" content="Find a conversation you can walk right into. Take a spare chair, get an opening line, and meet someone in the room." />
+    <meta property="og:title" content="Spare Chair • There’s room for one more" />
+    <meta property="og:description" content="A live board of walk-up conversations at your event. Pick a chair and get an opening line." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/chair-icon.png" type="image/png" />
+    <title>Spare Chair • There’s room for one more</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#board">Skip to live chairs</a>
+    <header class="site-header shell">
+      <a class="brand" id="home-link" href="./">
+        <span class="brand-mark" aria-hidden="true"><span></span></span>
+        <span>spare<span class="brand-accent">chair</span></span>
+      </a>
+      <nav class="header-actions" aria-label="Room actions">
+        <button class="button button-quiet share-button" type="button" data-action="share"><span class="i-qr" aria-hidden="true"></span><span>Room QR</span></button>
+        <button class="button button-ink" type="button" data-action="host"><span aria-hidden="true">+</span> Open a chair</button>
+      </nav>
+    </header>
+    <main class="shell">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-content">
+          <p class="event-label"><span class="event-dot" aria-hidden="true"></span><span id="room-label">Builder Day Seoul</span></p>
+          <h1 id="hero-heading">There’s room <span>for one more.</span></h1>
+          <p class="hero-copy">Find a conversation you can walk right into. Grab a chair, get an opening line, and say hi in person.</p>
+          <div class="hero-actions">
+            <a class="button button-blue" href="#board">Find a chair <span class="i-down" aria-hidden="true"></span></a>
+            <button class="button button-text" type="button" data-action="practice">Try a practice seat</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit orbit-one"></div>
+          <div class="hero-orbit orbit-two"></div>
+          <div class="chair-glyph"><i></i><b></b></div>
+          <img id="hero-chair" src="/chair.webp" alt="" width="640" height="640" fetchpriority="high" />
+          <span class="chair-sticker">✦</span>
+        </div>
+      </section>
+
+      <section class="board" id="board" aria-labelledby="board-heading">
+        <div class="section-heading">
+          <div>
+            <h2 id="board-heading" tabindex="-1">Chairs in the room</h2>
+            <p id="board-hint">Each chair is an invitation to join now.</p>
+          </div>
+          <p class="room-status" id="room-status"><span class="status-dot" aria-hidden="true"></span><span>Connecting…</span></p>
+        </div>
+
+        <div id="your-chairs" class="your-chairs" aria-label="Your chairs" hidden></div>
+        <div id="board-content" aria-busy="true">
+          <div class="board-loading">Looking for open chairs…</div>
+        </div>
+      </section>
+
+      <aside class="practice-bar" id="practice-bar">
+        <div class="practice-icon" aria-hidden="true">✦</div>
+        <div>
+          <p class="practice-label">Practice invitation</p>
+          <h2>Pitch your worst startup idea</h2>
+        </div>
+        <button class="button button-outline" type="button" data-action="preview" data-id="practice-play">Try this seat</button>
+      </aside>
+    </main>
+    <footer class="shell site-footer">
+      <span>Spare Chair</span>
+      <span>Made for Builder Day Seoul · Powered by Supabase</span>
+    </footer>
+
+    <dialog class="modal" id="dialog" aria-labelledby="dialog-title">
+      <div id="dialog-content"></div>
+    </dialog>
+    <p class="toast" id="toast" role="status" hidden></p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
