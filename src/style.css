@@ -149,7 +149,7 @@ button { cursor: pointer; }
 .practice-bar button:focus-visible { outline-color: var(--lime); }
 .practice-icon { display: grid; place-items: center; width: 38px; aspect-ratio: 1; flex: 0 0 auto; border-radius: 50%; color: #272e64; background: var(--lime); font-size: 1.6rem; }
 .site-footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 25px; padding-top: 16px; padding-bottom: 28px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .8125rem; }
-.site-footer span:first-child { font-weight: 820; color: var(--ink); }
+.site-footer span:first-child { font-weight: 820; color: var(--ink); white-space: nowrap; }
 
 .modal { width: min(505px, calc(100% - 30px)); max-height: calc(100dvh - 30px); margin: auto; overflow: auto; padding: 23px; border: 1px solid var(--ink); border-radius: 19px; color: var(--ink); background: var(--white); box-shadow: 7px 7px 0 #191a1766; }
 .modal[open] { animation: show-modal .22s ease-out; }
@@ -226,7 +226,7 @@ button { cursor: pointer; }
   .hero h1 { font-size: clamp(3.4rem, 7.5vw, 4.85rem); }
   .chair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 600px) {
+@media (max-width: 680px) {
   .shell { width: calc(100% - 28px); }
   .site-header { min-height: 66px; gap: 5px; }
   .brand { font-size: 1.32rem; gap: 6px; }
@@ -242,7 +242,7 @@ button { cursor: pointer; }
   .hero-copy { max-width: min(64%, 284px); }
   .hero-actions { margin-top: 14px; gap: 3px 10px; }
   .hero-actions .button { min-height: 44px; }
-  .hero-art { z-index: 1; position: absolute; top: clamp(123px, 28vw, 170px); right: 0; width: 35%; height: clamp(106px, 29vw, 165px); pointer-events: none; }
+  .hero-art { z-index: 1; position: absolute; top: clamp(145px, 30vw, 184px); right: 0; width: 35%; height: clamp(98px, 26vw, 134px); pointer-events: none; }
   .hero-art img { height: 100%; width: 100%; filter: drop-shadow(6px 9px 0 #34450929); }
   .hero-orbit { width: 77%; }
   .orbit-two { width: 94%; }
