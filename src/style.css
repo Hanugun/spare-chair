@@ -237,3 +237,29 @@ body::after { bottom: -35vmax; left: -25vmax; background: radial-gradient(circle
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6vmax, 4vmax) scale(1.1); } }
 .chair-card { border-bottom-color: #d6d9ea; }
 .section-heading { border-bottom-color: var(--ink); }
+
+/* Tap-first host form */
+.picker { min-width: 0; margin: 16px 0 0; padding: 0; border: 0; }
+.picker legend { padding: 0; font-size: .875rem; font-weight: 600; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips-two { display: grid; grid-template-columns: 1fr 1fr; }
+.modal .chip { position: relative; display: block; cursor: pointer; font-weight: 500; }
+.modal .chip input { position: absolute; inset: 0; width: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.chip span { display: flex; justify-content: center; align-items: center; min-height: 40px; padding: 8px 14px; border: 1px solid var(--rule); border-radius: 999px; background: #fff; transition: background .15s, color .15s, border-color .15s; }
+.chip:hover span { border-color: var(--ink); }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; animation: chip-pop .25s ease-out; }
+.chip input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.modal .spot-other { margin-top: 8px; }
+.prompt-card { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px 14px 14px 16px; border-radius: 14px; background: var(--soft); }
+.prompt-card > div { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.prompt-topic { font-weight: 600; }
+.prompt-opener { color: var(--muted); font-size: .875rem; }
+.prompt-card .icon-button { background: #fff; transition: transform .3s; }
+.prompt-card .icon-button:active { transform: rotate(180deg); }
+#host-form .form-note { text-align: center; }
+@keyframes chip-pop { 50% { transform: scale(1.06); } }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; animation-delay: .32s !important; }
+.hero-actions .button-quiet { background: #fff; }
+.modal .listen-option { display: flex; font-weight: 400; }
+.modal .listen-option[hidden] { display: none; }
+.modal .listen-option input { width: 18px; min-height: 18px; margin: 2px 0 0; padding: 0; flex: 0 0 auto; }

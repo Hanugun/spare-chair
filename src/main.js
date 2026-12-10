@@ -1,6 +1,6 @@
 import './style.css';
 import '@fontsource-variable/dm-sans';
-import { categories, prompts, practiceChairs, ticketSignal, chairState, timeLeft } from './content.js';
+import { categories, landmarks, prompts, practiceChairs, ticketSignal, chairState, timeLeft } from './content.js';
 import { live, loadChairs, myChairs, openChair, changeChair, watchChairs } from './database.js';
 
 const defaultEvent = 'builder-day-seoul';
@@ -245,34 +245,52 @@ function showHostForm() {
   }
 
   const [topic, opener] = prompts.play[0];
-  setDialog({ type: 'host-form' }, 'Invite someone to join', `
-    <p class="dialog-intro">Invite one person to a five-minute chat. Your invitation stays open for 20 minutes.</p>
+  const savedName = remembered('spare-chair-name');
+  const savedSpot = remembered('spare-chair-spot');
+  const spots = landmarks.includes(savedSpot) || !savedSpot ? landmarks : [savedSpot, ...landmarks];
+  const chip = (name, value, label, checked) => `<label class="chip"><input type="radio" name="${name}" value="${escapeHtml(value)}" ${checked ? 'checked' : ''} required /><span>${label}</span></label>`;
+  setDialog({ type: 'host-form' }, 'I’m open to chat', `
     <form id="host-form">
-      <fieldset class="company">
-        <legend>Who’s open to chat?</legend>
-        <div class="company-options">
-          <label><input type="radio" name="company" value="solo" checked /> Just me</label>
-          <label><input type="radio" name="company" value="group" /> Our group</label>
-        </div>
+      <label>Your name<input name="host" value="${escapeHtml(savedName)}" placeholder="e.g. Mina" maxlength="28" required autocomplete="given-name" /></label>
+      <fieldset class="picker">
+        <legend>Where are you?</legend>
+        <div class="chips">${spots.map((spot) => chip('spot', spot, escapeHtml(spot), spot === savedSpot)).join('')}${chip('spot', 'other', 'Other…', false)}</div>
+        <input name="spotOther" class="spot-other" placeholder="e.g. Near the big window" maxlength="64" autocomplete="off" hidden />
+      </fieldset>
+      <fieldset class="picker">
+        <legend>Who’s chatting?</legend>
+        <div class="chips chips-two">${chip('company', 'solo', 'Just me', true)}${chip('company', 'group', 'My group', false)}</div>
       </fieldset>
       <label class="listen-option" hidden><input type="checkbox" name="listenIn" />
-        <span><strong>Listening is welcome</strong> Your guest can just stand with the group and listen.</span></label>
-      <div class="field-pair">
-        <label>Your nickname<input name="host" placeholder="e.g. Mina" maxlength="28" required autocomplete="off" /></label>
-        <label>Meeting landmark<input name="spot" placeholder="e.g. Coffee station" minlength="2" maxlength="64" required autocomplete="off" /></label>
+        <span><strong>Listening is welcome</strong> Your guest can just join and listen.</span></label>
+      <fieldset class="picker">
+        <legend>Vibe</legend>
+        <div class="chips">${Object.entries(categories).map(([value, { label }]) => chip('category', value, label, value === 'play')).join('')}</div>
+      </fieldset>
+      <div class="prompt-card">
+        <div><span class="prompt-topic"></span><span class="prompt-opener"></span></div>
+        <button class="icon-button" type="button" data-action="shuffle" aria-label="Shuffle topic">↻</button>
       </div>
-      <div class="field-pair field-prompt">
-        <label>Kind of conversation<select name="category">
-          <option value="play">Side quest</option><option value="build">Builder talk</option><option value="chill">Low-key</option>
-        </select></label>
-        <button class="button button-outline" type="button" data-action="shuffle">Shuffle prompt</button>
-      </div>
-      <label>What will you talk about?<input name="topic" value="${escapeHtml(topic)}" minlength="4" maxlength="78" required /></label>
-      <label>Give your guest a first line<textarea name="opener" rows="2" minlength="4" maxlength="108" required>${escapeHtml(opener)}</textarea></label>
-      <p class="form-note">Your nickname and meeting spot appear on the public event board.</p>
+      <input type="hidden" name="topic" value="${escapeHtml(topic)}" />
+      <input type="hidden" name="opener" value="${escapeHtml(opener)}" />
       <p class="form-error" role="alert" hidden></p>
-      <div class="dialog-actions"><button type="submit" class="button button-blue">Post invitation</button></div>
-    </form>`, { eyebrow: escapeHtml(eventName) });
+      <div class="dialog-actions"><button type="submit" class="button button-blue">Post · open for 20 min</button></div>
+      <p class="form-note">Your name and spot show on this event’s board.</p>
+    </form>`, { eyebrow: escapeHtml(eventName), passive: Boolean(savedName) });
+  renderPrompt(document.querySelector('#host-form'));
+}
+
+function remembered(key) {
+  try { return localStorage.getItem(key) ?? ''; } catch { return ''; }
+}
+
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Storage can be disabled. */ }
+}
+
+function renderPrompt(form) {
+  form.querySelector('.prompt-topic').textContent = form.elements.topic.value;
+  form.querySelector('.prompt-opener').textContent = `“${form.elements.opener.value}”`;
 }
 
 function setPrompt(form, shuffle) {
@@ -281,7 +299,9 @@ function setPrompt(form, shuffle) {
   const choices = options.filter(([topic]) => topic !== current);
   const [topic, opener] = shuffle ? choices[Math.floor(Math.random() * choices.length)] : options[0];
   form.elements.topic.value = topic;
-  form.elements.opener.value = opener;
+  form.elements.opener.value = form.elements.listenIn.checked ? listenLine : opener;
+  form.dataset.opener = opener;
+  renderPrompt(form);
 }
 
 function showPractice() {
@@ -535,6 +555,7 @@ document.addEventListener('submit', (event) => {
   const values = { room: eventCode };
   for (const [name, value] of Object.entries(fields)) values[name] = value.trim();
   values.listenIn = values.company === 'group' && form.elements.listenIn.checked;
+  values.spot = values.spot === 'other' ? values.spotOther : values.spot ?? '';
 
   const errorLine = form.querySelector('.form-error');
   const showError = (message) => {
@@ -542,13 +563,15 @@ document.addEventListener('submit', (event) => {
     errorLine.hidden = false;
   };
   if (!values.host || values.spot.length < 2 || values.topic.length < 4 || values.opener.length < 4) {
-    showError('Add a nickname, a meeting spot, a topic and an opening line.');
+    showError(values.host ? 'Pick where you are.' : 'Add your name.');
     return;
   }
   errorLine.hidden = true;
   const requestId = form.dataset.requestId ??= crypto.randomUUID();
   void mutate(form.querySelector('[type="submit"]'), () => openChair(values, browserKey, requestId), (chair) => {
     hostId = chair.id;
+    remember('spare-chair-name', values.host);
+    remember('spare-chair-spot', values.spot);
     showHostChair(chair);
   }, showError);
 });
@@ -565,6 +588,12 @@ document.addEventListener('change', (event) => {
       form.elements.listenIn.dispatchEvent(new Event('change', { bubbles: true }));
     }
   }
+  if (event.target.name === 'spot') {
+    const other = form.elements.spotOther;
+    other.hidden = event.target.value !== 'other';
+    other.required = !other.hidden;
+    if (!other.hidden) other.focus();
+  }
   if (event.target.name === 'listenIn') {
     const opener = form.elements.opener;
     if (event.target.checked) {
@@ -573,6 +602,7 @@ document.addEventListener('change', (event) => {
     } else if (opener.value === listenLine) {
       opener.value = form.dataset.opener ?? opener.value;
     }
+    renderPrompt(form);
   }
 });
 

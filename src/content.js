@@ -4,6 +4,8 @@ export const categories = {
   chill: { label: 'Low-key', symbol: '◒' },
 };
 
+export const landmarks = ['Coffee station', 'Entrance', 'Stage', 'Demo tables', 'Snacks'];
+
 export const prompts = {
   play: [
     ['Pitch your worst startup idea', 'I’m pitching a subscription service for lost socks. What’s yours?'],
