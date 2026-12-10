@@ -350,6 +350,7 @@ function showTicket(chair, { asHost = false, passive = false } = {}) {
   const practice = Boolean(chair.practice);
   const state = chairState(chair);
   if (state === 'met') {
+    if (modal?.type !== 'met') queueMicrotask(confetti);
     setDialog({ type: 'met', id: chair.id }, 'You met!', `
       <div class="met-stamp" aria-hidden="true">✦</div>
       <p>That’s one more conversation than you had a few minutes ago.</p>
@@ -430,6 +431,7 @@ function handOffToHost() {
   if (chairState(yourChair) !== 'held' || yourChair.ticket_id === announcedTicket) return false;
   announcedTicket = yourChair.ticket_id;
   showTicket(yourChair, { asHost: true });
+  confetti();
   notify('Someone grabbed your invitation. They’re walking over now!');
   navigator.vibrate?.([140, 70, 140]);
   if (document.hidden) document.title = '✦ Your guest is coming · Spare Chair';
@@ -489,6 +491,7 @@ function claim(button) {
   return mutate(button, () => changeChair(chair, 'claim', browserKey), (held) => {
     guestTicket = { id: held.id, code: held.ticket_id };
     showTicket(held);
+    confetti();
   });
 }
 
@@ -642,3 +645,17 @@ if (live) {
     }
   });
 }
+
+// A little celebration when a ticket is issued or two people meet.
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#2544d9', '#e6f251', '#ffcddc', '#ffd19e', '#c1f1e4', '#ded3ff'];
+  for (let i = 0; i < 60; i += 1) {
+    const bit = document.createElement('i');
+    bit.className = 'confetti';
+    bit.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};--x:${(Math.random() - .5) * 200}px;--r:${Math.random() * 720}deg;animation-duration:${1.4 + Math.random()}s;animation-delay:${Math.random() * .25}s`;
+    document.body.append(bit);
+    bit.addEventListener('animationend', () => bit.remove());
+  }
+}
+

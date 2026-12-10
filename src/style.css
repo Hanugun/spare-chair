@@ -278,3 +278,6 @@ body::after { bottom: -35vmax; left: -25vmax; background: radial-gradient(circle
 .opener-preview { display: grid; gap: 3px; margin-top: 10px; padding: 12px 14px; border-left: 3px solid var(--blue); border-radius: 0 12px 12px 0; background: var(--soft); }
 .opener-preview span:first-child { color: var(--muted); font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
 .opener-preview .prompt-opener { font-weight: 500; }
+
+.confetti { position: fixed; z-index: 2147483647; top: -12px; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; animation: confetti-fall 1.8s cubic-bezier(.3,.6,.5,1) forwards; }
+@keyframes confetti-fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); opacity: .9; } }
