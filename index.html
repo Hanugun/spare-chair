@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f4f5fb" />
     <meta name="description" content="See who’s open to chat at your event. Join a group or meet someone at a landmark with a matching ticket and an opening line." />
     <meta property="og:title" content="Spare Chair • There’s space for one more" />
     <meta property="og:description" content="Find a person or group ready to chat at your event. Grab an invitation, get an opening line, and walk over." />
@@ -22,9 +22,19 @@
     </header>
     <main class="shell">
       <section class="hero" aria-labelledby="hero-heading">
-        <p class="event-label" id="event-label">Builder Day Seoul</p>
+        <div class="hero-art" aria-hidden="true">
+          <span class="hero-halo"></span>
+          <img class="hero-chair" src="./chair.webp" alt="" width="640" height="640" fetchpriority="high" />
+          <span class="hero-shadow"></span>
+        </div>
+        <p class="event-label"><span class="live-dot" aria-hidden="true"></span><span id="event-label">Builder Day Seoul</span></p>
         <h1 id="hero-heading">There’s space for one more.</h1>
-        <p class="hero-copy">People and groups open to a chat right now. Grab an invite, match tickets, walk over. Some groups are happy if you just listen.</p>
+        <p class="hero-copy">See who at this event is open to a chat, and walk over without the awkward part.</p>
+        <ol class="steps">
+          <li><span>1</span>Pick an invite</li>
+          <li><span>2</span>Match tickets</li>
+          <li><span>3</span>Say hi</li>
+        </ol>
         <button class="button button-text" type="button" data-action="preview" data-id="practice-play">Try a practice seat</button>
       </section>
 

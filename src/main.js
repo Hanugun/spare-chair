@@ -142,6 +142,7 @@ function board() {
 
   if (visible.length) {
     boardContent.innerHTML = `<div class="chair-grid">${visible.map(chairCard).join('')}</div>`;
+    boardContent.querySelectorAll('.chair-card').forEach((card, index) => card.style.setProperty('--i', index));
   } else if (connection === 'connecting') {
     boardContent.innerHTML = '<div class="board-loading">Looking for open invitations…</div>';
   } else {
@@ -156,7 +157,7 @@ function board() {
         : connection === 'practice' ? chairButton('practice', 'Pick a practice seat')
           : chairButton('share', 'Show event QR');
     boardContent.innerHTML = `<div class="empty-board">
-      <div class="empty-icon" aria-hidden="true">✦</div>
+      
       <div><h3>${headline}</h3><p>${explanation}</p></div>
       ${action}
     </div>`;
