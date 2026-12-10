@@ -1,29 +1,31 @@
+// Every topic should be easy to answer for someone who feels shy.
+// The first one in each list is the gentlest and shows up by default.
 export const categories = {
-  play: { label: 'Side quest', symbol: '✦' },
-  build: { label: 'Builder talk', symbol: '▦' },
-  chill: { label: 'Low-key', symbol: '◒' },
+  chill: { label: 'Easygoing', symbol: '◒' },
+  build: { label: 'Building stuff', symbol: '▦' },
+  play: { label: 'Just for fun', symbol: '✦' },
 };
 
 export const landmarks = ['Coffee station', 'Entrance', 'Stage', 'Demo tables', 'Snacks'];
 
 export const prompts = {
-  play: [
-    ['Pitch your worst startup idea', 'I’m pitching a subscription service for lost socks. What’s yours?'],
-    ['Invent a tiny superpower', 'I’d like the power to find a free outlet. What would you pick?'],
-    ['Give Seoul a new mascot', 'My vote is a pigeon with a tiny laptop. What’s your pitch?'],
-    ['Defend a harmless hot take', 'I think every meal should end with fries. What’s your hot take?'],
+  chill: [
+    ['Just saying hi', 'Hi! How’s your evening going?'],
+    ['What brought you here tonight?', 'What made you come out tonight?'],
+    ['Are you from Seoul?', 'Are you from Seoul, or just visiting?'],
+    ['Taking a little break', 'Mind if I hang out here for a minute?'],
   ],
   build: [
-    ['Show me the weirdest part of your build', 'What’s one thing in your app you’re itching to show someone?'],
-    ['Trade a tool we actually use', 'What’s one tiny tool that saves you time every week?'],
-    ['Debug it together', 'Tell me what you thought would happen, and then what actually happened.'],
-    ['Tell me what surprised you today', 'What’s something you learned here that you want to try next?'],
+    ['What are you working on?', 'What are you building these days?'],
+    ['First time at Builder Day?', 'Is this your first Builder Day?'],
+    ['A tool you like', 'Any app or tool you’ve been enjoying lately?'],
+    ['Favorite part of tonight', 'What’s been the best part of tonight so far?'],
   ],
-  chill: [
-    ['Swap a small win from this week', 'What’s one good thing that happened this week? Tiny wins count.'],
-    ['Trade Seoul food picks', 'Where would you take a friend for their first meal in Seoul?'],
-    ['Teach me a random fact', 'What’s one oddly specific thing you learned recently?'],
-    ['Take a five-minute breather', 'How’s your evening going so far?'],
+  play: [
+    ['Good food in Seoul', 'Had anything really good to eat in Seoul lately?'],
+    ['Coffee or tea?', 'Are you more of a coffee or a tea person?'],
+    ['Weekend plans', 'Doing anything fun this weekend?'],
+    ['An app you use every day', 'What’s an app you open every single day?'],
   ],
 };
 
