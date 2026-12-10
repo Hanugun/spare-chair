@@ -6,7 +6,9 @@ Find a conversation you can walk right into. Built at Supabase Builder Day Seoul
 
 1. A host posts an invitation for themselves or a group, with a topic, meeting landmark and first line.
 2. A guest gets a ticket. Both phones show the same symbol and four-character code.
-3. The guest walks over. The host can tap **We met!** to close the invitation.
+3. The guest walks over. Either of them can tap **We met!** to close the invitation.
+
+Groups can mark **Listening is welcome**, so a guest can join just to listen without having to talk. When someone claims an invitation, the host's screen jumps straight to the matching ticket, even if it's showing the event QR.
 
 Hosts can share the event QR and shuffle conversation prompts. A hold lasts up to three minutes and invitations expire after 20 minutes. The practice flow lets people try both sides of the ticket at any time.
 

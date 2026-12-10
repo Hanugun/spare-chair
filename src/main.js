@@ -1,5 +1,4 @@
 import './style.css';
-import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/dm-sans';
 import { categories, prompts, practiceChairs, ticketSignal, chairState, timeLeft } from './content.js';
 import { live, loadChairs, myChairs, openChair, changeChair, watchChairs } from './database.js';
@@ -152,7 +151,7 @@ function board() {
     const explanation = connection === 'error' ? 'Try again or explore a practice seat while we reconnect.'
       : connection === 'practice' ? 'Pick a sample conversation and see how a matching ticket works.'
       : joinable(hostState) ? 'Share the event QR so someone can grab it.' : 'Pick a topic and a landmark. Invite one person to join you or your group.';
-    const action = canHost ? `<div class="empty-actions">${chairButton('host', 'Post an invitation')}${chairButton('practice', 'Try a practice seat', { style: 'button-text' })}</div>`
+    const action = canHost ? chairButton('host', 'Post an invitation')
       : connection === 'error' ? chairButton('retry', 'Reconnect')
         : connection === 'practice' ? chairButton('practice', 'Pick a practice seat')
           : chairButton('share', 'Show event QR');
@@ -598,9 +597,6 @@ function tick() {
 
 document.querySelector('#home-link').href = eventUrl();
 document.querySelector('#event-label').textContent = eventName;
-const chairImage = document.querySelector('#hero-chair');
-chairImage.addEventListener('load', () => chairImage.parentElement.classList.add('has-chair'));
-if (chairImage.complete && chairImage.naturalWidth) chairImage.parentElement.classList.add('has-chair');
 board();
 setInterval(tick, 1000);
 if (live) {

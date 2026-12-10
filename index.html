@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f7ee" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="See who’s open to chat at your event. Join a group or meet someone at a landmark with a matching ticket and an opening line." />
     <meta property="og:title" content="Spare Chair • There’s space for one more" />
     <meta property="og:description" content="Find a person or group ready to chat at your event. Grab an invitation, get an opening line, and walk over." />
@@ -14,41 +14,23 @@
   <body>
     <a class="skip-link" href="#board">Skip to live invitations</a>
     <header class="site-header shell">
-      <a class="brand" id="home-link" href="./">
-        <span class="brand-mark" aria-hidden="true"><span></span></span>
-        <span>spare<span class="brand-accent">chair</span></span>
-      </a>
+      <a class="brand" id="home-link" href="./">spare chair</a>
       <nav class="header-actions" aria-label="Event actions">
-        <button class="button button-quiet share-button" type="button" data-action="share"><span class="i-qr" aria-hidden="true"></span><span>Event QR</span></button>
-        <button class="button button-ink" type="button" data-action="host"><span aria-hidden="true">+</span> Invite someone</button>
+        <button class="button button-quiet" type="button" data-action="share">QR</button>
+        <button class="button button-ink" type="button" data-action="host">Invite</button>
       </nav>
     </header>
     <main class="shell">
       <section class="hero" aria-labelledby="hero-heading">
-        <div class="hero-content">
-          <p class="event-label"><span class="event-dot" aria-hidden="true"></span><span id="event-label">Builder Day Seoul</span></p>
-          <h1 id="hero-heading">There’s space <span>for one more.</span></h1>
-          <p class="hero-copy">Find someone who’s up for a chat or a group that’s ready for one more. Some groups even say you can just listen. Grab an invite and walk over.</p>
-          <div class="hero-actions">
-            <a class="button button-blue" href="#board">Find a chat <span class="i-down" aria-hidden="true"></span></a>
-            <button class="button button-text" type="button" data-action="practice">Try a practice seat</button>
-          </div>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="hero-orbit orbit-one"></div>
-          <div class="hero-orbit orbit-two"></div>
-          <div class="chair-glyph"><i></i><b></b></div>
-          <img id="hero-chair" src="/chair.webp" alt="" width="640" height="640" fetchpriority="high" />
-          <span class="chair-sticker">✦</span>
-        </div>
+        <p class="event-label" id="event-label">Builder Day Seoul</p>
+        <h1 id="hero-heading">There’s space for one more.</h1>
+        <p class="hero-copy">People and groups open to a chat right now. Grab an invite, match tickets, walk over. Some groups are happy if you just listen.</p>
+        <button class="button button-text" type="button" data-action="preview" data-id="practice-play">Try a practice seat</button>
       </section>
 
       <section class="board" id="board" aria-labelledby="board-heading">
         <div class="section-heading">
-          <div>
-            <h2 id="board-heading" tabindex="-1">Open invitations</h2>
-            <p id="board-hint">Find people you can walk up to right now.</p>
-          </div>
+          <h2 id="board-heading" tabindex="-1">Open invitations</h2>
           <p class="event-status" id="event-status" role="status"><span class="status-dot" aria-hidden="true"></span><span>Connecting…</span></p>
         </div>
 
@@ -57,20 +39,8 @@
           <div class="board-loading">Looking for open invitations…</div>
         </div>
       </section>
-
-      <aside class="practice-bar" id="practice-bar">
-        <div class="practice-icon" aria-hidden="true">✦</div>
-        <div>
-          <p class="practice-label">Practice invitation</p>
-          <h2>Pitch your worst startup idea</h2>
-        </div>
-        <button class="button button-outline" type="button" data-action="preview" data-id="practice-play">Try this seat</button>
-      </aside>
     </main>
-    <footer class="shell site-footer">
-      <span>Spare Chair</span>
-      <span>Made for Builder Day Seoul · Powered by Supabase</span>
-    </footer>
+    <footer class="shell site-footer">Spare Chair · Builder Day Seoul · Supabase</footer>
 
     <dialog class="modal" id="dialog" aria-labelledby="dialog-title">
       <div id="dialog-content"></div>
