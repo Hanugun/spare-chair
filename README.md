@@ -4,15 +4,15 @@ Find a conversation you can walk right into. Built at Supabase Builder Day Seoul
 
 [Open the live app](https://hanugun.github.io/spare-chair/)
 
-1. A host opens one chair and posts a topic, meeting landmark and first line.
-2. A guest takes the chair. Both phones show the same symbol and four-character code.
+1. A host posts an invitation for themselves or a group, with a topic, meeting landmark and first line.
+2. A guest gets a ticket. Both phones show the same symbol and four-character code.
 3. The guest walks over. The host can tap **We met!** to close the invitation.
 
-Hosts can share a room QR and shuffle conversation prompts. A hold lasts up to three minutes and invitations expire after 20 minutes. The practice room lets people try both sides of the ticket at any time.
+Hosts can share the event QR and shuffle conversation prompts. A hold lasts up to three minutes and invitations expire after 20 minutes. The practice flow lets people try both sides of the ticket at any time.
 
 ## Run locally
 
-1. Create a Supabase project and apply `supabase/migrations/202612100001_spare_chair.sql` in its SQL editor.
+1. Create a Supabase project and apply the files in `supabase/migrations/` in order.
 2. Copy `.env.example` to `.env.local` and set the project URL and publishable API key.
 3. Run `npm ci` and `npm run dev`. Without configuration, the practice flow is available.
 

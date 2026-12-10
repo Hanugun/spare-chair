@@ -35,6 +35,7 @@ export const practiceChairs = Object.entries(categories).map(([category], index)
     topic,
     opener,
     category,
+    is_group: category === 'play',
     state: 'open',
     practice: true,
   };

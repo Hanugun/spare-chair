@@ -35,6 +35,7 @@ export function openChair(values, browserKey, requestId) {
     p_opener: values.opener,
     p_category: values.category,
     p_key: browserKey,
+    p_is_group: values.company === 'group',
   }));
 }
 
@@ -48,7 +49,9 @@ export function changeChair(chair, action, browserKey) {
 }
 
 export function watchChairs(room, onChange, onStatus) {
-  const subscription = client.channel(`chairs-${room}`).on('postgres_changes', {
+  const subscription = client.channel(`chairs-${room}`, {
+    config: { postgres_changes_options: { wait: true } },
+  }).on('postgres_changes', {
     event: '*',
     schema: 'public',
     table: 'spare_chairs',
