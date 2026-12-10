@@ -281,3 +281,13 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+
+.card-tags { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.tag-listen { background: #f3f6c2; color: #3c4210; }
+.listen-option { display: flex; align-items: flex-start; gap: 9px; margin: 2px 0 10px; padding: 10px 12px; cursor: pointer; border: 1px dashed #b7bd5a; border-radius: 9px; background: #fbfde6; }
+.listen-option[hidden] { display: none; }
+.listen-option input { width: 17px; min-height: 17px; margin: 3px 0 0; padding: 0; flex: 0 0 auto; accent-color: var(--blue); }
+.listen-option span { display: grid; gap: 1px; font-size: .9rem; color: var(--muted); }
+.listen-option strong { color: var(--ink); font-size: .9375rem; }
+.listen-note { margin: 12px 0 10px; padding: 10px 13px; border-radius: 9px; background: #f3f6c2; color: #3c4210; }
+.empty-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

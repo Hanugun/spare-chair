@@ -28,6 +28,9 @@ let loading;
 let busy = false;
 let toastTimer;
 let dialogTimer;
+let announcedTicket;
+const pageTitle = document.title;
+const listenLine = 'Hi! Mind if I just listen in for a bit?';
 
 function getBrowserKey() {
   const key = crypto.randomUUID();
@@ -73,18 +76,22 @@ function categoryTag(category) {
   return `<span class="tag tag-${category}"><span aria-hidden="true">${symbol}</span> ${label}</span>`;
 }
 
+function listenTag(chair) {
+  return chair.listen_in ? '<span class="tag tag-listen"><span aria-hidden="true">◡</span> Just listening is OK</span>' : '';
+}
+
 function chairCard(chair) {
   const held = chairState(chair) === 'held';
   return `<article class="chair-card chair-${chair.category}${held ? ' chair-held' : ''}">
     <div class="card-top">
-      ${categoryTag(chair.category)}
+      <span class="card-tags">${categoryTag(chair.category)}${listenTag(chair)}</span>
       <span class="card-time" data-until="${escapeHtml(chair.expires_at)}">${timeLeft(chair.expires_at)}</span>
     </div>
     <h3>${escapeHtml(chair.topic)}</h3>
     <div class="card-place">${locationLine(chair)} <span>with ${hostLabel(chair)}</span></div>
     <div class="card-footer">
       <span class="card-duration">5-min chat</span>
-      ${chairButton('preview', held ? 'Ticket claimed' : 'See invitation', { id: chair.id, disabled: held })}
+      ${chairButton('preview', held ? 'Ticket claimed' : chair.listen_in ? 'Listen in' : 'See invitation', { id: chair.id, disabled: held })}
     </div>
   </article>`;
 }
@@ -114,7 +121,7 @@ function board() {
   const count = visible.filter((chair) => chairState(chair) === 'open').length;
   const connectionLabel = {
     connecting: 'Connecting…',
-    ready: `${count} open`,
+    ready: `${count} open to join`,
     error: 'Reconnecting…',
     practice: 'Practice only',
   }[connection];
@@ -145,7 +152,7 @@ function board() {
     const explanation = connection === 'error' ? 'Try again or explore a practice seat while we reconnect.'
       : connection === 'practice' ? 'Pick a sample conversation and see how a matching ticket works.'
       : joinable(hostState) ? 'Share the event QR so someone can grab it.' : 'Pick a topic and a landmark. Invite one person to join you or your group.';
-    const action = canHost ? chairButton('host', 'Post an invitation')
+    const action = canHost ? `<div class="empty-actions">${chairButton('host', 'Post an invitation')}${chairButton('practice', 'Try a practice seat', { style: 'button-text' })}</div>`
       : connection === 'error' ? chairButton('retry', 'Reconnect')
         : connection === 'practice' ? chairButton('practice', 'Pick a practice seat')
           : chairButton('share', 'Show event QR');
@@ -191,6 +198,7 @@ async function restoreMyChairs() {
       acceptChair(guest);
     }
     board();
+    updateModal();
   } catch {
     // The next successful mutation will show the current seat.
   }
@@ -247,6 +255,8 @@ function showHostForm() {
           <label><input type="radio" name="company" value="group" /> Our group</label>
         </div>
       </fieldset>
+      <label class="listen-option" hidden><input type="checkbox" name="listenIn" />
+        <span><strong>Listening is welcome</strong> Your guest can just stand with the group and listen.</span></label>
       <div class="field-pair">
         <label>Your nickname<input name="host" placeholder="e.g. Mina" maxlength="28" required autocomplete="off" /></label>
         <label>Meeting landmark<input name="spot" placeholder="e.g. Coffee station" minlength="2" maxlength="64" required autocomplete="off" /></label>
@@ -290,12 +300,14 @@ function showPreview(chair, passive = false) {
   const hasTicket = alreadyHeld?.ticket_id === guestTicket?.code && chairState(alreadyHeld) === 'held';
   const hint = hasTicket && !chair.practice ? 'You already have a ticket for this event.'
     : open ? 'Your ticket holds the spot for up to 3 minutes while you walk over.' : 'This invitation is currently unavailable.';
+  const claimLabel = chair.practice ? 'Take the practice seat' : chair.listen_in ? 'Listen in' : 'Get my ticket';
   setDialog({ type: 'preview', id: chair.id, state }, escapeHtml(chair.topic), `
     <div class="invitation-meta">${locationLine(chair)} <span>with ${hostLabel(chair)}</span></div>
-    <div class="opener"><strong>Your opening line</strong><p>“${escapeHtml(chair.opener)}”</p></div>
+    ${chair.listen_in ? '<p class="listen-note"><strong>No need to talk.</strong> This group is happy for you to just listen.</p>' : ''}
+    <div class="opener"><strong>${chair.listen_in ? 'If you want to say something' : 'Your opening line'}</strong><p>“${escapeHtml(chair.opener)}”</p></div>
     <p class="dialog-intro">${hint}</p>
     <div class="dialog-actions">
-      ${chairButton('claim', chair.practice ? 'Take the practice seat' : 'Get my ticket', { id: chair.id, disabled: !open || (!chair.practice && hasTicket) })}
+      ${chairButton('claim', claimLabel, { id: chair.id, disabled: !open || (!chair.practice && hasTicket) })}
     </div>`, { eyebrow: chair.practice ? 'Practice invitation' : 'Five-minute invitation', passive });
 }
 
@@ -328,10 +340,10 @@ function showTicket(chair, { asHost = false, passive = false } = {}) {
   }
 
   const ticketId = chair.ticket_id;
-  const wording = asHost ? 'Hold up this ticket so your guest can spot you.'
+  const wording = asHost ? `Hold up this ticket so your guest can spot you.${chair.listen_in ? ' They may just want to listen, so make room in the circle.' : ''}`
     : `Look for ${hostLabel(chair)} with the same ticket.`;
   const action = practice ? chairButton('flip', asHost ? 'See guest’s ticket' : 'See host’s ticket')
-    : asHost ? chairButton('meet', 'We met!', { id: chair.id }) : chairButton('dismiss', 'Got it');
+    : chairButton('meet', asHost ? 'We met!' : 'We found each other', { id: chair.id });
   const secondary = practice ? chairButton('practice', 'Try another', { style: 'button-text' })
     : chairButton(asHost ? 'close-chair' : 'release', asHost ? 'Close invitation' : 'Give up my spot',
       { id: chair.id, style: 'button-text' });
@@ -340,7 +352,7 @@ function showTicket(chair, { asHost = false, passive = false } = {}) {
     <p class="ticket-directions">${wording}</p>
     ${pass(chair)}
     <div class="ticket-timer">Held for <strong data-until="${chair.held_until}" data-precise>${timeLeft(chair.held_until, true)}</strong></div>
-    ${asHost ? '' : `<div class="opener"><strong>First thing to say</strong><p>“${escapeHtml(chair.opener)}”</p></div>`}
+    ${asHost ? '' : `<div class="opener"><strong>${chair.listen_in ? 'Just listening is fine. If you want a line' : 'First thing to say'}</strong><p>“${escapeHtml(chair.opener)}”</p></div>`}
     <div class="dialog-actions">${action}${secondary}</div>`,
     { eyebrow: practice ? (asHost ? 'Practice · Host view' : 'Practice · Guest view') : (asHost ? 'Host view' : 'Walk over now'), passive });
 }
@@ -386,7 +398,21 @@ async function showShare() {
   }
 }
 
+// A claim can land while the host is showing the event QR or has the dialog closed.
+// Switch straight to the matching ticket so both phones show it at the same moment.
+function handOffToHost() {
+  const yourChair = chairs.get(hostId);
+  if (chairState(yourChair) !== 'held' || yourChair.ticket_id === announcedTicket) return false;
+  announcedTicket = yourChair.ticket_id;
+  showTicket(yourChair, { asHost: true });
+  notify('Someone grabbed your invitation. They’re walking over now!');
+  navigator.vibrate?.([140, 70, 140]);
+  if (document.hidden) document.title = '✦ Your guest is coming · Spare Chair';
+  return true;
+}
+
 function updateModal() {
+  if (handOffToHost()) return;
   if (!modal?.id || modal.practice) return;
   const chair = chairs.get(modal.id);
   if (!chair) return;
@@ -444,17 +470,20 @@ function claim(button) {
 function change(button, action) {
   const chair = chairs.get(button.dataset.id);
   if (!chair) return;
+  const asHost = chair.id === hostId;
+  const onError = (message) => notify(action === 'meet' && message.startsWith('Only the host')
+    ? 'Ask your host to tap “We met!”' : message);
   return mutate(button, () => changeChair(chair, action, browserKey), (updated) => {
     if (action === 'meet') {
-      hostId = undefined;
-      showTicket(updated, { asHost: true });
+      if (asHost) hostId = undefined;
+      showTicket(updated, { asHost });
     } else {
       if (action === 'release') guestTicket = undefined;
       if (action === 'close') hostId = undefined;
       dialog.close();
       notify(action === 'release' ? 'Your spot is available again.' : 'Your invitation is closed.');
     }
-  });
+  }, onError);
 }
 
 const actions = {
@@ -505,6 +534,7 @@ document.addEventListener('submit', (event) => {
   const fields = Object.fromEntries(new FormData(form));
   const values = { room: eventCode };
   for (const [name, value] of Object.entries(fields)) values[name] = value.trim();
+  values.listenIn = values.company === 'group' && form.elements.listenIn.checked;
 
   const errorLine = form.querySelector('.form-error');
   const showError = (message) => {
@@ -524,7 +554,26 @@ document.addEventListener('submit', (event) => {
 });
 
 document.addEventListener('change', (event) => {
-  if (event.target.name === 'category' && event.target.form?.id === 'host-form') setPrompt(event.target.form, false);
+  const form = event.target.form;
+  if (form?.id !== 'host-form') return;
+  if (event.target.name === 'category') setPrompt(form, false);
+  if (event.target.name === 'company') {
+    const listen = form.querySelector('.listen-option');
+    listen.hidden = event.target.value !== 'group';
+    if (listen.hidden && form.elements.listenIn.checked) {
+      form.elements.listenIn.checked = false;
+      form.elements.listenIn.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  }
+  if (event.target.name === 'listenIn') {
+    const opener = form.elements.opener;
+    if (event.target.checked) {
+      form.dataset.opener = opener.value;
+      opener.value = listenLine;
+    } else if (opener.value === listenLine) {
+      opener.value = form.dataset.opener ?? opener.value;
+    }
+  }
 });
 
 dialog.addEventListener('click', (event) => {
@@ -565,6 +614,7 @@ if (live) {
   setInterval(() => { if (!document.hidden) void refresh(); }, 8000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
+      document.title = pageTitle;
       void refresh();
       void restoreMyChairs();
     }

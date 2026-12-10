@@ -25,8 +25,8 @@ export function myChairs(room, browserKey) {
   return result(client.rpc('spare_chair_mine', { p_room: room, p_key: browserKey }));
 }
 
-export function openChair(values, browserKey, requestId) {
-  return result(client.rpc('spare_chair_open', {
+export async function openChair(values, browserKey, requestId) {
+  const params = {
     p_id: requestId,
     p_room: values.room,
     p_host: values.host,
@@ -36,7 +36,14 @@ export function openChair(values, browserKey, requestId) {
     p_category: values.category,
     p_key: browserKey,
     p_is_group: values.company === 'group',
-  }));
+  };
+  try {
+    return await result(client.rpc('spare_chair_open', { ...params, p_listen_in: values.listenIn }));
+  } catch (error) {
+    // Projects without the listen-in migration still accept the invitation.
+    if (error?.code !== 'PGRST202') throw error;
+    return result(client.rpc('spare_chair_open', params));
+  }
 }
 
 export function changeChair(chair, action, browserKey) {
